@@ -1,0 +1,483 @@
+// Anjali English Academy - database schema (PostgreSQL)
+// Table names are mapped to snake_case to match the specification.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Admin users, roles, sessions
+// ---------------------------------------------------------------------------
+
+/// Roles are defined in the admin_roles table. Permission sets are kept in code
+/// (src/lib/permissions.ts) so that they are versioned and reviewed.
+model AdminRole {
+  id          String  @id // "SUPER_ADMIN" | "ADMIN" | "EDITOR"
+  name        String
+  description String?
+  admins      Admin[]
+
+  @@map("admin_roles")
+}
+
+model Admin {
+  id                 String         @id @default(cuid())
+  email              String         @unique
+  name               String
+  passwordHash       String
+  roleId             String
+  role               AdminRole      @relation(fields: [roleId], references: [id])
+  active             Boolean        @default(true)
+  mustChangePassword Boolean        @default(false)
+  failedLogins       Int            @default(0)
+  lockedUntil        DateTime?
+  lastLoginAt        DateTime?
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+  sessions           AdminSession[]
+  notes              LeadNote[]
+  activities         LeadActivity[]
+  auditLogs          AuditLog[]
+  mediaAssets        MediaAsset[]
+
+  @@index([roleId])
+  @@map("admins")
+}
+
+model AdminSession {
+  /// SHA-256 hash of the session token (the raw token only lives in the cookie)
+  id        String   @id
+  adminId   String
+  admin     Admin    @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  userAgent String?
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([adminId])
+  @@index([expiresAt])
+  @@map("admin_sessions")
+}
+
+// ---------------------------------------------------------------------------
+// Leads (CRM)
+// ---------------------------------------------------------------------------
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  DEMO_SCHEDULED
+  DEMO_COMPLETED
+  INTERESTED
+  FOLLOW_UP
+  CONVERTED
+  NOT_INTERESTED
+  CLOSED
+}
+
+enum LeadSource {
+  HOME_FORM
+  COURSE_FORM
+  CONTACT_FORM
+  CORPORATE_FORM
+  EXECUTIVE_FORM
+  DEMO_BOOKING
+  WHATSAPP
+  PHONE
+  MANUAL
+  OTHER
+}
+
+enum TrainingMode {
+  ONLINE
+  OFFLINE
+  EITHER
+}
+
+model Lead {
+  id               String           @id @default(cuid())
+  /// Human friendly sequential number, shown as AEA-00001
+  leadNumber       Int              @unique @default(autoincrement())
+  fullName         String
+  /// E.164 format, e.g. +919876543210
+  phone            String?
+  email            String?
+  /// ISO 3166-1 alpha-2 country code
+  country          String?
+  courseId         String?
+  course           Course?          @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  programInterest  String?
+  mode             TrainingMode?
+  preferredTime    String?
+  message          String?          @db.Text
+  source           LeadSource
+  landingPage      String?
+  referrer         String?
+  utmSource        String?
+  utmMedium        String?
+  utmCampaign      String?
+  utmTerm          String?
+  utmContent       String?
+  consentGiven     Boolean          @default(false)
+  consentAt        DateTime?
+  consentVersion   String?
+  marketingConsent Boolean          @default(false)
+  status           LeadStatus       @default(NEW)
+  nextFollowUpAt   DateTime?
+  // Corporate / executive enquiries
+  companyName      String?
+  designation      String?
+  employeeCount    String?
+  // School students (minors): guardian details
+  isMinor          Boolean          @default(false)
+  guardianName     String?
+  studentName      String?
+  studentClass     String?
+  /// Any additional structured form data
+  extra            Json?
+  submissionCount  Int              @default(1)
+  lastSubmittedAt  DateTime         @default(now())
+  deletedAt        DateTime?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  notes            LeadNote[]
+  activities       LeadActivity[]
+  bookings         DemoBooking[]
+  contactMessages  ContactMessage[]
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([courseId])
+  @@index([country])
+  @@index([email])
+  @@index([phone])
+  @@index([source])
+  @@index([deletedAt])
+  @@map("leads")
+}
+
+model LeadNote {
+  id        String   @id @default(cuid())
+  leadId    String
+  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  adminId   String?
+  admin     Admin?   @relation(fields: [adminId], references: [id], onDelete: SetNull)
+  body      String   @db.Text
+  createdAt DateTime @default(now())
+
+  @@index([leadId])
+  @@map("lead_notes")
+}
+
+model LeadActivity {
+  id          String   @id @default(cuid())
+  leadId      String
+  lead        Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  adminId     String?
+  admin       Admin?   @relation(fields: [adminId], references: [id], onDelete: SetNull)
+  /// CREATED | DUPLICATE_SUBMISSION | STATUS_CHANGED | NOTE_ADDED | UPDATED | BOOKING_CREATED | BOOKING_UPDATED
+  type        String
+  description String
+  meta        Json?
+  createdAt   DateTime @default(now())
+
+  @@index([leadId, createdAt])
+  @@map("lead_activities")
+}
+
+// ---------------------------------------------------------------------------
+// Demo bookings
+// ---------------------------------------------------------------------------
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  RESCHEDULED
+  CANCELLED
+}
+
+model DemoBooking {
+  id              String        @id @default(cuid())
+  bookingRef      String        @unique
+  leadId          String?
+  lead            Lead?         @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  fullName        String
+  phone           String
+  email           String
+  country         String?
+  courseId        String?
+  course          Course?       @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  programInterest String?
+  startsAt        DateTime
+  endsAt          DateTime
+  /// ISO start time while the booking occupies a slot (PENDING/CONFIRMED/RESCHEDULED).
+  /// Set to NULL when cancelled. The unique constraint makes double booking impossible.
+  slotKey         String?       @unique
+  visitorTimezone String
+  mode            TrainingMode  @default(ONLINE)
+  message         String?       @db.Text
+  status          BookingStatus @default(PENDING)
+  /// SHA-256 hash of the visitor's private manage-booking token
+  manageTokenHash String        @unique
+  meetingLink     String?
+  adminNotes      String?       @db.Text
+  cancelReason    String?
+  confirmedAt     DateTime?
+  cancelledAt     DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([startsAt])
+  @@index([status])
+  @@index([leadId])
+  @@map("demo_bookings")
+}
+
+// ---------------------------------------------------------------------------
+// Content
+// ---------------------------------------------------------------------------
+
+enum CourseVariant {
+  STANDARD
+  SCHOOL
+  ONE_TO_ONE
+  PERSONALITY
+  CORPORATE
+  EXECUTIVE
+}
+
+model Course {
+  id             String        @id @default(cuid())
+  slug           String        @unique
+  title          String
+  shortTitle     String?
+  variant        CourseVariant @default(STANDARD)
+  icon           String        @default("BookOpen")
+  tagline        String
+  /// Short summary used on program cards
+  summary        String
+  heroTitle      String?
+  heroSubtitle   String?
+  description    String        @db.Text
+  audience       String[]
+  /// [{ title: string, description: string }]
+  topics         Json
+  outcomes       String[]
+  features       String[]
+  /// [{ title: string, description: string }]
+  benefits       Json?
+  /// [{ from: string, to: string }] - learning objectives, never guarantees
+  transformation Json?
+  ctaLabel       String        @default("Book a Free Demo")
+  imageUrl       String?
+  seoTitle       String?
+  seoDescription String?
+  active         Boolean       @default(true)
+  showOnHome     Boolean       @default(true)
+  sortOrder      Int           @default(0)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  leads          Lead[]
+  bookings       DemoBooking[]
+  testimonials   Testimonial[]
+  faqs           Faq[]
+
+  @@index([active, sortOrder])
+  @@map("courses")
+}
+
+model Testimonial {
+  id          String   @id @default(cuid())
+  name        String
+  designation String?
+  quote       String   @db.Text
+  rating      Int?
+  photoUrl    String?
+  videoUrl    String?
+  courseId    String?
+  course      Course?  @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  /// Sample placeholders are clearly labelled on the public site
+  isSample    Boolean  @default(false)
+  published   Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([published, sortOrder])
+  @@map("testimonials")
+}
+
+model Faq {
+  id        String   @id @default(cuid())
+  question  String
+  answer    String   @db.Text
+  /// general | booking | corporate | online ...
+  category  String   @default("general")
+  courseId  String?
+  course    Course?  @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  published Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([published, sortOrder])
+  @@index([courseId])
+  @@map("faqs")
+}
+
+model GalleryCategory {
+  id        String        @id @default(cuid())
+  name      String
+  slug      String        @unique
+  sortOrder Int           @default(0)
+  items     GalleryItem[]
+
+  @@map("gallery_categories")
+}
+
+enum GalleryItemType {
+  IMAGE
+  VIDEO
+}
+
+model GalleryItem {
+  id           String           @id @default(cuid())
+  type         GalleryItemType
+  title        String
+  caption      String?
+  altText      String?
+  categoryId   String?
+  category     GalleryCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  mediaAssetId String?
+  mediaAsset   MediaAsset?      @relation(fields: [mediaAssetId], references: [id], onDelete: SetNull)
+  /// Image URL (uploaded /media/... or external)
+  imageUrl     String?
+  /// YouTube / Vimeo / uploaded MP4 URL
+  videoUrl     String?
+  published    Boolean          @default(true)
+  sortOrder    Int              @default(0)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@index([published, sortOrder])
+  @@index([categoryId])
+  @@map("gallery_items")
+}
+
+model MediaAsset {
+  id           String        @id @default(cuid())
+  /// Randomised stored file name
+  storageKey   String        @unique
+  originalName String
+  mimeType     String
+  size         Int
+  url          String
+  altText      String?
+  caption      String?
+  uploadedById String?
+  uploadedBy   Admin?        @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  galleryItems GalleryItem[]
+  deletedAt    DateTime?
+  createdAt    DateTime      @default(now())
+
+  @@index([createdAt])
+  @@map("media_assets")
+}
+
+/// Key/value settings grouped by key, e.g. "business", "contact", "seo", "booking".
+model WebsiteSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+
+  @@map("website_settings")
+}
+
+/// Editable page content blocks, e.g. "home.hero", "about".
+model ContentBlock {
+  key       String   @id
+  data      Json
+  updatedAt DateTime @updatedAt
+
+  @@map("content_blocks")
+}
+
+// ---------------------------------------------------------------------------
+// Analytics, consent, messages, audit
+// ---------------------------------------------------------------------------
+
+model VisitorEvent {
+  id           String   @id @default(cuid())
+  /// PAGE_VIEW | CTA_CLICK | WHATSAPP_CLICK | CALL_CLICK | EMAIL_CLICK | FORM_SUBMIT | BOOKING_SUBMIT
+  type         String
+  path         String
+  label        String?
+  /// Random pseudonymous id - only stored when analytics consent was given
+  visitorId    String?
+  referrerHost String?
+  utmSource    String?
+  /// mobile | tablet | desktop
+  device       String?
+  /// ISO country code from the hosting provider's geo header (no IP stored)
+  country      String?
+  createdAt    DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([type, createdAt])
+  @@index([path])
+  @@map("visitor_events")
+}
+
+model CookieConsent {
+  id            String   @id @default(cuid())
+  /// Random id stored in the visitor's consent cookie
+  consentId     String
+  analytics     Boolean
+  marketing     Boolean
+  functional    Boolean
+  /// ACCEPT_ALL | REJECT_ALL | CUSTOM | WITHDRAW
+  action        String
+  policyVersion String
+  createdAt     DateTime @default(now())
+
+  @@index([consentId])
+  @@index([createdAt])
+  @@map("cookie_consents")
+}
+
+model ContactMessage {
+  id        String    @id @default(cuid())
+  leadId    String?
+  lead      Lead?     @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  name      String
+  email     String?
+  phone     String?
+  subject   String?
+  message   String    @db.Text
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([createdAt])
+  @@map("contact_messages")
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  adminId   String?
+  admin     Admin?   @relation(fields: [adminId], references: [id], onDelete: SetNull)
+  action    String
+  entity    String
+  entityId  String?
+  details   Json?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([adminId])
+  @@index([entity, entityId])
+  @@map("audit_logs")
+}
