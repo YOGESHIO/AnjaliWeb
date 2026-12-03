@@ -7,6 +7,9 @@ import "./globals.css";
 const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap", axes: ["opsz"] });
 const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
 
+// Pages read settings/content from Postgres, which is not reachable during the build.
+export const dynamic = "force-dynamic";
+
 export const viewport: Viewport = {
   themeColor: "#142B4A",
   width: "device-width",
