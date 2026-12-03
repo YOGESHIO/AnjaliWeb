@@ -42,7 +42,7 @@ export function courseJsonLd(s: Settings, c: { title: string; summary: string; s
     inLanguage: "en",
     hasCourseInstance: [
       { "@type": "CourseInstance", courseMode: "Online" },
-      { "@type": "CourseInstance", courseMode: "Onsite", location: { "@type": "Place", name: `${s.business.city}, ${s.business.region}` } },
+      { "@type": "CourseInstance", courseMode: "Onsite", location: { "@type": "Place", name: `Client's location – based in ${s.business.city}, ${s.business.region}` } },
     ],
   };
 }

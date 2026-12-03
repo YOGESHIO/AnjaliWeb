@@ -16,7 +16,8 @@
     "db:seed": "tsx prisma/seed.ts",
     "db:local": "tsx scripts/local-postgres.ts",
     "admin:create": "tsx scripts/create-admin.ts",
-    "retention:run": "tsx scripts/data-retention.ts"
+    "retention:run": "tsx scripts/data-retention.ts",
+    "start:prod": "prisma migrate deploy && tsx prisma/seed.ts && next start"
   },
   "dependencies": {
     "@date-fns/tz": "^1.5.0",
@@ -24,16 +25,19 @@
     "@prisma/client": "^7.10.1",
     "bcryptjs": "^3.0.3",
     "date-fns": "^4.4.0",
+    "dotenv": "^18.0.10",
     "libphonenumber-js": "^1.13.17",
     "lucide-react": "^1.87.0",
     "motion": "^14.14.0",
     "next": "^16.5.0",
     "nodemailer": "^10.6.3",
     "pg": "^8.23.1",
+    "prisma": "^7.10.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "recharts": "^3.11.3",
     "server-only": "^0.0.1",
+    "tsx": "^4.23.15",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -44,11 +48,8 @@
     "@types/pg": "^8.23.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "dotenv": "^18.0.10",
     "embedded-postgres": "^19.0.0-beta.20",
-    "prisma": "^7.10.1",
     "tailwindcss": "^4.3.5",
-    "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   },
@@ -57,5 +58,8 @@
     "esbuild@0.28.2": true,
     "prisma@7.10.1": true,
     "@embedded-postgres/windows-x64@19.0.0-beta.20": true
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

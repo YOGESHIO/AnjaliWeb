@@ -29,7 +29,7 @@ export function Footer({ settings, courses }: { settings: Settings; courses: Nav
           <Logo name={business.name} light />
           <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/70">
             {business.tagline}. Personalised coaching by {business.founderName} – {business.yearsExperience} years of training experience. Online
-            worldwide, on-site in {business.city}.
+            worldwide, classes in {business.city}, and on-site training wherever your organisation needs it.
           </p>
           {socials.length > 0 && (
             <ul className="mt-6 flex flex-wrap gap-2">

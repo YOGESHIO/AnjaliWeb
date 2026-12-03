@@ -66,7 +66,7 @@ export default async function HomePage() {
             <ul className="mt-10 grid gap-3 text-sm sm:grid-cols-3">
               {[
                 { icon: Globe2, title: "Live Online", text: hero.audienceNote },
-                { icon: MapPin, title: "Offline & On-Site", text: `${settings.business.city}, India` },
+                { icon: MapPin, title: "Offline & On-Site", text: `Based in ${settings.business.city} · on-site anywhere on request` },
                 { icon: Award, title: `${settings.business.yearsExperience} Years`, text: "Training experience" },
               ].map(({ icon: Icon, title, text }) => (
                 <li key={title} className="flex items-start gap-3 rounded-xl border border-line bg-white/70 p-3.5 backdrop-blur">

@@ -305,7 +305,7 @@ export function EnquiryForm({
             <select id={id("mode")} className="field" value={values.mode} onChange={(e) => set("mode", e.target.value as Values["mode"])}>
               <option value="">Select</option>
               <option value="ONLINE">{isCorporate ? "Online workshops" : "Online (live classes)"}</option>
-              <option value="OFFLINE">{isCorporate ? "On-site at our office" : "Offline / on-site (Bhopal)"}</option>
+              <option value="OFFLINE">{isCorporate ? "On-site at our office / venue (any city)" : "Offline / in person (Bhopal)"}</option>
               <option value="EITHER">Either / not sure</option>
             </select>
           </Field>

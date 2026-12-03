@@ -117,6 +117,8 @@ model Lead {
   source           LeadSource
   landingPage      String?
   referrer         String?
+  /// Pseudonymous analytics id, linked only when the visitor accepted analytics cookies
+  visitorId        String?
   utmSource        String?
   utmMedium        String?
   utmCampaign      String?
@@ -157,6 +159,7 @@ model Lead {
   @@index([phone])
   @@index([source])
   @@index([deletedAt])
+  @@index([visitorId])
   @@map("leads")
 }
 

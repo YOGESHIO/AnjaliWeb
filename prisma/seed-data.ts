@@ -316,9 +316,9 @@ export const COURSES: SeedCourse[] = [
     ctaLabel: "Request a Corporate Training Proposal",
     seoTitle: "Corporate Communication Training | Business English & Soft Skills for Teams",
     seoDescription:
-      "Customised corporate communication training – business English, presentations, email & meeting etiquette, leadership and client handling. On-site in Bhopal or online.",
+      "Customised corporate communication training – business English, presentations, email & meeting etiquette, leadership and client handling. On-site at your workplace anywhere in India or abroad, or online.",
     faqs: [
-      { question: "Can training be delivered at our office?", answer: "Yes. On-site training is available, and online workshops can be arranged for distributed teams." },
+      { question: "Can training be delivered at our office?", answer: "Yes. Anjali delivers on-site training at your office or chosen venue – in Bhopal, anywhere in India or abroad – and online workshops can be arranged for distributed teams." },
       { question: "Do you customise the program?", answer: "Every corporate program starts with a consultation so modules and examples match your teams and goals." },
     ],
   },
@@ -366,7 +366,7 @@ export const COURSES: SeedCourse[] = [
 export const GENERAL_FAQS = [
   { category: "general", question: "Is the demo class really free?", answer: "Yes. The demo class is completely free and there is no obligation to join. It helps us understand your goals and lets you experience the teaching style." },
   { category: "general", question: "Do you offer online classes for students outside India?", answer: "Yes. Live online classes are available for learners in India and other countries, scheduled according to your time zone." },
-  { category: "general", question: "Where are offline classes held?", answer: "Offline and on-site training is available in Bhopal, Madhya Pradesh. Corporate on-site training can be arranged at your workplace." },
+  { category: "general", question: "Where are offline classes held?", answer: "Offline classes for individual learners are held in Bhopal, Madhya Pradesh. Corporate and executive on-site training is delivered wherever your organisation invites us – anywhere in India or internationally." },
   { category: "general", question: "Do you offer one-to-one sessions?", answer: "Yes. One-to-one coaching is available for all programs, alongside small-group options for many programs." },
   { category: "general", question: "How do I get started?", answer: "Submit an enquiry or book a free demo. After discussing your goals, you will receive a personalised training plan." },
 ];

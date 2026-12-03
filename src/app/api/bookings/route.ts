@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { json, readJson } from "@/lib/api";
 import { bookingSchema, fieldErrors, looksLikeBot, normalizePhone } from "@/lib/validation";
 import { rateLimit } from "@/lib/rate-limit";
-import { clientIp, isSameOrigin } from "@/lib/request";
+import { clientIp, consentedVisitorId, isSameOrigin } from "@/lib/request";
 import { SlotUnavailableError, createBooking } from "@/lib/bookings";
 import { notifyBooking, notifyNewLead } from "@/lib/notify";
 import { getSettings } from "@/lib/settings";
@@ -47,6 +47,7 @@ export async function POST(req: Request) {
       attribution: {
         landingPage: d.landingPage || d.pagePath,
         referrer: d.referrer,
+        visitorId: await consentedVisitorId(),
         utmSource: d.utmSource,
         utmMedium: d.utmMedium,
         utmCampaign: d.utmCampaign,

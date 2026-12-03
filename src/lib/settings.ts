@@ -41,7 +41,7 @@ export const DEFAULT_SETTINGS = {
     defaultTitle: "Anjali English Academy | English Speaking & Personality Development in Bhopal and Online",
     titleTemplate: "%s | Anjali English Academy",
     defaultDescription:
-      "Personalised English speaking, communication and personality development coaching by Anjali, with 10+ years of training experience. Online classes worldwide and on-site training in Bhopal.",
+      "Personalised English speaking, communication and personality development coaching by Anjali, with 10+ years of training experience. Online classes worldwide, classes in Bhopal and on-site training wherever your organisation needs it.",
     keywords:
       "English Speaking Classes in Bhopal, Online English Speaking Classes, English Communication Training, One-to-One English Coaching, Personality Development Classes, Corporate Communication Training, Executive Personality Development, Spoken English for Working Professionals",
     ogImageUrl: "",

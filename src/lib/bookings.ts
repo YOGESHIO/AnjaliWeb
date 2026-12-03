@@ -55,7 +55,7 @@ export type CreateBookingInput = {
   isMinor: boolean;
   guardianName: string | null;
   consentVersion: string;
-  attribution: Pick<NewLeadData, "landingPage" | "referrer" | "utmSource" | "utmMedium" | "utmCampaign" | "utmTerm" | "utmContent">;
+  attribution: Pick<NewLeadData, "landingPage" | "referrer" | "visitorId" | "utmSource" | "utmMedium" | "utmCampaign" | "utmTerm" | "utmContent">;
 };
 
 export async function createBooking(input: CreateBookingInput, now = new Date()) {

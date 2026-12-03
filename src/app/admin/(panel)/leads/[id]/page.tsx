@@ -15,6 +15,7 @@ import { whatsappLink } from "@/lib/whatsapp";
 import { BOOKING_TONES, Badge, Card, DefinitionList, PageHeader } from "@/components/admin/ui";
 import { ActionButton } from "@/components/admin/ActionForm";
 import { LeadForm, LeadStatusForm, NoteForm } from "../LeadForms";
+import { VisitorJourney } from "./VisitorJourney";
 import { deleteLeadAction, purgeLeadAction, restoreLeadAction } from "../../../_actions/leads";
 
 export const metadata: Metadata = { title: "Lead" };
@@ -142,6 +143,8 @@ export default async function LeadDetailPage({ params, searchParams }: Props) {
               ]}
             />
           </Card>
+
+          <VisitorJourney visitorId={lead.visitorId} tz={tz} />
 
           {lead.bookings.length > 0 && (
             <Card title="Demo bookings">

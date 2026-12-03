@@ -5,7 +5,7 @@ import { PageHero, ProgramCard, CtaBand } from "@/components/site/Sections";
 export const metadata: Metadata = {
   title: "English Speaking & Personality Development Programs",
   description:
-    "Explore English speaking, communication, personality development, public speaking, corporate and executive coaching programs – online worldwide and on-site in Bhopal.",
+    "Explore English speaking, communication, personality development, public speaking, corporate and executive coaching programs – online worldwide, in Bhopal, and on-site at your organisation's location.",
   alternates: { canonical: "/programs" },
 };
 

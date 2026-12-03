@@ -49,6 +49,7 @@ export type NewLeadData = {
   source: LeadSource;
   landingPage?: string | null;
   referrer?: string | null;
+  visitorId?: string | null;
   utmSource?: string | null;
   utmMedium?: string | null;
   utmCampaign?: string | null;
@@ -109,6 +110,7 @@ export async function createOrMergeLead(
         email: existing.email ?? email,
         phone: existing.phone ?? phone,
         country: existing.country ?? data.country ?? null,
+        visitorId: existing.visitorId ?? data.visitorId ?? null,
         courseId: data.courseId ?? existing.courseId,
         programInterest: data.programInterest ?? existing.programInterest,
         companyName: existing.companyName ?? empty(data.companyName),
@@ -151,6 +153,7 @@ export async function createOrMergeLead(
       source: data.source,
       landingPage: empty(data.landingPage),
       referrer: empty(data.referrer),
+      visitorId: data.visitorId ?? null,
       utmSource: empty(data.utmSource),
       utmMedium: empty(data.utmMedium),
       utmCampaign: empty(data.utmCampaign),

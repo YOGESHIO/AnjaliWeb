@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { json, readJson } from "@/lib/api";
 import { enquirySchema, fieldErrors, looksLikeBot, normalizePhone } from "@/lib/validation";
 import { rateLimit } from "@/lib/rate-limit";
-import { clientIp, isSameOrigin } from "@/lib/request";
+import { clientIp, consentedVisitorId, isSameOrigin } from "@/lib/request";
 import { createOrMergeLead } from "@/lib/leads";
 import { notifyNewLead } from "@/lib/notify";
 import { getSettings } from "@/lib/settings";
@@ -68,6 +68,7 @@ export async function POST(req: Request) {
     source,
     landingPage: d.landingPage || d.pagePath || null,
     referrer: d.referrer || null,
+    visitorId: await consentedVisitorId(),
     utmSource: d.utmSource,
     utmMedium: d.utmMedium,
     utmCampaign: d.utmCampaign,

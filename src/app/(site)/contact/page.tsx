@@ -10,7 +10,7 @@ import { EnquiryForm } from "@/components/forms/EnquiryForm";
 
 export const metadata: Metadata = {
   title: "Contact Anjali English Academy – Bhopal & Online",
-  description: "Contact Anjali English Academy for English speaking classes, personality development, one-to-one coaching and corporate training in Bhopal and online.",
+  description: "Contact Anjali English Academy for English speaking classes, personality development, one-to-one coaching and corporate training – online, in Bhopal, and on-site wherever your organisation is.",
   alternates: { canonical: "/contact" },
 };
 
